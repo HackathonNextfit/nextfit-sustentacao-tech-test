@@ -1,0 +1,39 @@
+
+services:
+  api:
+    build:
+      context: ./backend-dotnet/NextFit.SustentacaoChallenge/NextFit.Api
+    container_name: nextfit-api
+    ports: ["5000:8080"]
+    environment: ["ConnectionStrings__DefaultConnection=Host=db;Database=nextfit;Username=postgres;Password=postgres"]
+    depends_on: [db]
+    networks: [nextfit-net]
+  frontend:
+    build:
+      context: ./frontend-react
+    container_name: nextfit-frontend
+    ports: ["5173:5173"]
+    depends_on: [api]
+    networks: [nextfit-net]
+  db:
+    image: postgres:16
+    container_name: nextfit-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nextfit
+    volumes: ["./database:/docker-entrypoint-initdb.d"]
+    ports: ["5432:5432"]
+    networks: [nextfit-net]
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: nextfit-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@nextfit.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports: ["5050:80"]
+    depends_on: [db]
+    networks: [nextfit-net]
+networks:
+  nextfit-net:
+    driver: bridge
